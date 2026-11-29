@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from agoralar_ui import __version__, path
+from agoralar_ui import REQUIRES_API, __version__, path, resolve
 from agoralar_ui.__main__ import main
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,3 +52,10 @@ def test_cli_copies_to_directory(tmp_path: Path) -> None:
 def test_version_matches_pyproject() -> None:
     text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert f'version = "{__version__}"' in text
+
+
+def test_resolve_describes_ui_for_product() -> None:
+    info = resolve()
+    assert info["path"] == str(path())
+    assert info["version"] == __version__
+    assert info["requires_api"] == REQUIRES_API == ">=1,<2"

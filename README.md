@@ -8,6 +8,12 @@
 
 ```bash
 pip install agoralar-ui
+agoralar serve          # UI находится сам (entry point agoralar.ui)
+```
+
+Явный вариант и внешний origin:
+
+```bash
 agoralar serve --ui "$(agoralar-ui path)" --allow-origin http://127.0.0.1:5173
 ```
 

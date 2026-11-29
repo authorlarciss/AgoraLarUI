@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agoralar-ui"
-version = "0.1.1"
+version = "0.2.0"
 description = "Отдельный интерфейс AgoraLar: статика поверх API v1"
 readme = "README.md"
 license = "MIT"
@@ -22,6 +22,10 @@ Source = "https://github.com/authorlarciss/AgoraLarUI"
 
 [project.scripts]
 agoralar-ui = "agoralar_ui.__main__:main"
+
+# Автопоиск продуктом: agoralar serve без --ui берёт этот UI, если пакет стоит.
+[project.entry-points."agoralar.ui"]
+agoralar-ui = "agoralar_ui:resolve"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10"]

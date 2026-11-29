@@ -37,6 +37,11 @@ def test_cli_prints_path(capsys: pytest.CaptureFixture[str]) -> None:
     assert capsys.readouterr().out.strip() == str(path())
 
 
+def test_cli_accepts_explicit_path_command(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["path"]) == 0
+    assert capsys.readouterr().out.strip() == str(path())
+
+
 def test_cli_copies_to_directory(tmp_path: Path) -> None:
     target = tmp_path / "dist"
     assert main(["--copy", str(target)]) == 0

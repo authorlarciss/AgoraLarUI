@@ -17,6 +17,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--version", action="version", version=f"agoralar-ui {__version__}")
     parser.add_argument(
+        "command",
+        nargs="?",
+        choices=("path",),
+        help="path — напечатать каталог статики (поведение по умолчанию)",
+    )
+    parser.add_argument(
         "--copy",
         metavar="DIR",
         type=Path,

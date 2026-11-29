@@ -19,4 +19,4 @@ def path() -> Path:
 
 
 __all__ = ["UI_DIR", "path"]
-__version__ = "0.1.0"
+__version__ = "0.1.1"

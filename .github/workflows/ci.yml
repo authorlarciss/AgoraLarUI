@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: lint + test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "latest"
+          enable-cache: true
+      - name: Set up Python 3.13
+        run: uv python install 3.13
+      - name: Install
+        run: uv sync --extra dev
+      - name: Check
+        run: |
+          .venv/bin/ruff format --check .
+          .venv/bin/ruff check .
+          .venv/bin/mypy agoralar_ui tests
+          .venv/bin/pytest
+      - name: UI checks
+        run: npm run check
+
+  dist:
+    name: dist (теги)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: check
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "latest"
+      - name: Build
+        run: uv build
+      - name: Attach artifacts to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+
+  publish:
+    name: publish (PyPI, trusted publishing)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: dist
+    permissions:
+      id-token: write
+      contents: read
+    environment: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "latest"
+      - name: Build
+        run: uv build
+      - name: Publish to PyPI
+        run: |
+          set -euo pipefail
+          for file in dist/*; do
+            project=$(basename "$file" | cut -d- -f1 | tr '_' '-')
+            version=$(basename "$file" | cut -d- -f2)
+            if curl -fsS -o /dev/null "https://pypi.org/pypi/$project/$version/json"; then
+              echo "skip: $project $version уже в индексе"
+              continue
+            fi
+            uv publish --trusted-publishing always "$file"
+          done

@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agoralar-ui"
+version = "0.1.0"
+description = "Отдельный интерфейс AgoraLar: статика поверх API v1"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.13,<3.15"
+authors = [
+    { name = "authorlarciss", email = "author.larciss@gmail.com" }
+]
+# UI — статика: ни ядра, ни продукта, ни внешних зависимостей.
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/authorlarciss/AgoraLarUI"
+Source = "https://github.com/authorlarciss/AgoraLarUI"
+
+[project.scripts]
+agoralar-ui = "agoralar_ui.__main__:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["agoralar_ui*"]
+
+[tool.setuptools.package-data]
+agoralar_ui = ["index.html", "static/*", "py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM"]

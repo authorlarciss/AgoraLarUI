@@ -32,4 +32,4 @@ def resolve() -> dict[str, Any]:
 
 
 __all__ = ["REQUIRES_API", "UI_DIR", "path", "resolve"]
-__version__ = "0.2.0"
+__version__ = "0.3.1"

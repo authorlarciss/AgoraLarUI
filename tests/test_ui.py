@@ -73,3 +73,10 @@ def test_list_supports_sorting_by_axis() -> None:
     assert "params.set('sort'" in app, "сортировка уходит на сервер (B4)"
     assert "renderSortBar" in app, "колонки-кнопки сортировки"
     assert "sortbar" in (path() / "index.html").read_text(encoding="utf-8")
+
+
+def test_saved_views_roundtrip_in_storage() -> None:
+    app = (path() / "static" / "app.js").read_text(encoding="utf-8")
+    assert "agoralar.views" in app, "виды хранятся под своим ключом"
+    assert "applyView" in app and "renderViews" in app
+    assert "localStorage" in app, "виды живут на клиенте, без сервера"

@@ -72,6 +72,8 @@ function readUrl() {
   state.limit = Number.isFinite(limit) && limit > 0 ? Math.min(limit, 200) : 50;
   const offset = Number(params.get('offset'));
   state.offset = Number.isFinite(offset) && offset > 0 ? offset : 0;
+  const sort = params.get('sort');
+  state.sort = sort || null;
 }
 
 function writeUrl(push) {
@@ -79,11 +81,93 @@ function writeUrl(push) {
   for (const token of state.filters) params.append('f', token);
   if (state.limit !== 50) params.set('limit', String(state.limit));
   if (state.offset) params.set('offset', String(state.offset));
+  if (state.sort) params.set('sort', state.sort);
   const query = params.toString();
   const url = query ? `?${query}` : location.pathname;
   if (url === location.search) return;
   if (push) history.pushState(null, '', url);
   else history.replaceState(null, '', url);
+}
+
+// ------------------------------------------------------ сохранённые виды
+
+const VIEWS_KEY = 'agoralar.views';
+
+function storedViews() {
+  try {
+    const raw = window.localStorage.getItem(VIEWS_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (error) {
+    return {};
+  }
+}
+
+function saveViews(views) {
+  try {
+    window.localStorage.setItem(VIEWS_KEY, JSON.stringify(views));
+  } catch (error) {
+    /* приватный режим: виды просто не сохранятся */
+  }
+}
+
+function currentView() {
+  return { filters: [...state.filters], sort: state.sort };
+}
+
+function renderViews() {
+  const box = $('views');
+  if (!box) return;
+  const views = storedViews();
+  box.replaceChildren();
+  const label = document.createElement('span');
+  label.className = 'muted';
+  label.textContent = 'виды:';
+  box.append(label);
+  for (const name of Object.keys(views).sort()) {
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.textContent = name;
+    open.className = 'chip-open';
+    open.addEventListener('click', () => applyView(views[name]));
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'chip-remove';
+    remove.title = 'удалить вид';
+    remove.textContent = '×';
+    remove.addEventListener('click', () => {
+      delete views[name];
+      saveViews(views);
+      renderViews();
+    });
+    chip.append(open, remove);
+    box.append(chip);
+  }
+  const save = document.createElement('button');
+  save.type = 'button';
+  save.className = 'chip';
+  save.textContent = '+ сохранить вид';
+  save.addEventListener('click', () => {
+    const name = window.prompt('название вида');
+    if (!name) return;
+    const viewsNow = storedViews();
+    viewsNow[name.trim()] = currentView();
+    saveViews(viewsNow);
+    renderViews();
+  });
+  box.append(save);
+}
+
+function applyView(view) {
+  state.filters = Array.isArray(view?.filters) ? [...view.filters] : [];
+  state.sort = view?.sort || null;
+  state.offset = 0;
+  writeUrl(true);
+  renderChips();
+  renderViews();
+  loadObjects();
 }
 
 // ---------------------------------------------------------------- фильтры
@@ -193,7 +277,9 @@ function renderSortBar() {
       else if (!descending) state.sort = `${axis.name}:desc`;
       else state.sort = null;
       state.offset = 0;
+      writeUrl(true);
       renderSortBar();
+      renderViews();
       loadObjects();
     });
     bar.append(button);
@@ -224,6 +310,7 @@ async function loadObjects() {
     }
     for (const row of page.objects) list.append(objectRow(row));
     renderSortBar();
+    renderViews();
     updateBatch();
     const from = page.total ? page.offset + 1 : 0;
     const to = page.offset + page.objects.length;

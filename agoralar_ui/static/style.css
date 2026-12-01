@@ -164,3 +164,33 @@ input.upload { font-size: 0.75rem; max-width: 12rem; }
   background: CanvasText;
   color: Canvas;
 }
+
+/* сохранённые виды: фильтры и сортировка (C4) */
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0.3rem 0;
+}
+
+.views .chip {
+  border: 1px solid CanvasText;
+  border-radius: 999px;
+  padding: 0 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font: inherit;
+  background: transparent;
+  color: inherit;
+}
+
+.views .chip-open,
+.views .chip-remove {
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}

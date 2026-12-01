@@ -66,3 +66,10 @@ def test_app_understands_date_and_text_kinds() -> None:
     assert "kind === 'date'" in app, "дата вводится календарём и переводится в секунды"
     assert "kind === 'text'" in app, "текст — отдельный тип значения"
     assert "facetText" in app, "показ значений учитывает тип"
+
+
+def test_list_supports_sorting_by_axis() -> None:
+    app = (path() / "static" / "app.js").read_text(encoding="utf-8")
+    assert "params.set('sort'" in app, "сортировка уходит на сервер (B4)"
+    assert "renderSortBar" in app, "колонки-кнопки сортировки"
+    assert "sortbar" in (path() / "index.html").read_text(encoding="utf-8")

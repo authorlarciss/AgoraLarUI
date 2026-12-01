@@ -30,6 +30,7 @@ const state = {
   etag: null,
   axes: [],
   scalars: [],
+  sort: null,
   checked: new Set(),
 };
 
@@ -169,11 +170,42 @@ function objectRow(row) {
   return item;
 }
 
+function renderSortBar() {
+  const bar = $('sortbar');
+  if (!bar) return;
+  const axes = state.axes.filter((axis) => ['text', 'date', 'measurable'].includes(axis.kind));
+  bar.replaceChildren();
+  bar.hidden = axes.length === 0;
+  if (!axes.length) return;
+  const label = document.createElement('span');
+  label.className = 'muted';
+  label.textContent = 'сортировка:';
+  bar.append(label);
+  for (const axis of axes) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const active = (state.sort || '').startsWith(`${axis.name}:`) || state.sort === axis.name;
+    const descending = state.sort === `${axis.name}:desc`;
+    button.textContent = `${axis.name}${active ? (descending ? ' ↓' : ' ↑') : ''}`;
+    button.className = active ? 'chip active' : 'chip';
+    button.addEventListener('click', () => {
+      if (!active) state.sort = axis.name;
+      else if (!descending) state.sort = `${axis.name}:desc`;
+      else state.sort = null;
+      state.offset = 0;
+      renderSortBar();
+      loadObjects();
+    });
+    bar.append(button);
+  }
+}
+
 async function loadObjects() {
   const params = new URLSearchParams();
   for (const token of filterTokens()) params.append('filter', token);
   params.set('offset', String(state.offset));
   params.set('limit', String(state.limit));
+  if (state.sort) params.set('sort', state.sort);
 
   const list = $('objects');
   try {
@@ -191,6 +223,7 @@ async function loadObjects() {
       if (!visible.has(id)) state.checked.delete(id);
     }
     for (const row of page.objects) list.append(objectRow(row));
+    renderSortBar();
     updateBatch();
     const from = page.total ? page.offset + 1 : 0;
     const to = page.offset + page.objects.length;

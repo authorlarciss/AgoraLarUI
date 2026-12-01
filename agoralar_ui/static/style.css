@@ -140,3 +140,27 @@ input.upload { font-size: 0.75rem; max-width: 12rem; }
   gap: 8px;
   margin-top: 6px;
 }
+
+/* сортировка списка по осям (C4) */
+.sortbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0.4rem 0;
+}
+
+.sortbar .chip {
+  border: 1px solid CanvasText;
+  background: transparent;
+  color: inherit;
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  cursor: pointer;
+  font: inherit;
+}
+
+.sortbar .chip.active {
+  background: CanvasText;
+  color: Canvas;
+}

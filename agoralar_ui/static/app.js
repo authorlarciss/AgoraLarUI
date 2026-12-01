@@ -286,7 +286,12 @@ function renderCard(card) {
   facets.className = 'muted';
   const axes = Object.entries(entity.facets || {});
   facets.textContent = axes.length
-    ? axes.map(([axis, values]) => `${axis}: ${values.map((v) => v.value ?? v.target).join(', ')}`).join(' · ')
+    ? axes
+        .map(
+          ([axis, values]) =>
+            `${axis}: ${values.map((v) => facetText(axis, v)).join(', ')}`,
+        )
+        .join(' · ')
     : 'фасетов нет (разреженный объект)';
   card.append(facets);
 
@@ -1007,6 +1012,20 @@ async function undoLast() {
 
 // --------------------------------------------------------------- правка (3.1)
 
+function facetText(axisName, value) {
+  const kind = value.kind;
+  if (kind === 'date' && typeof value.value === 'number') {
+    const date = new Date(value.value * 1000);
+    return Number.isNaN(date.getTime()) ? String(value.value) : date.toISOString().slice(0, 10);
+  }
+  if (kind === 'measurable' && typeof value.value === 'number') {
+    return value.unit ? `${value.value} ${value.unit}` : String(value.value);
+  }
+  if (kind === 'reference') return String(value.target ?? '');
+  if (kind === 'text') return String(value.value ?? '');
+  return String(value.value ?? value.target ?? '');
+}
+
 function axisValues(axis, values) {
   return (values || []).map((value) => value.value ?? value.target ?? '').join(', ');
 }
@@ -1025,6 +1044,16 @@ function parseValues(axis, raw) {
   }
   if (axis.kind === 'reference') {
     return pieces.map((piece) => ({ kind: 'reference', target: piece }));
+  }
+  if (axis.kind === 'date') {
+    return pieces.map((piece) => {
+      const seconds = Math.floor(Date.parse(piece) / 1000);
+      if (!Number.isFinite(seconds)) throw new Error(`${axis.name}: ожидается дата ГГГГ-ММ-ДД`);
+      return { kind: 'date', value: seconds };
+    });
+  }
+  if (axis.kind === 'text') {
+    return pieces.map((piece) => ({ kind: 'text', value: piece }));
   }
   return pieces.map((piece) => ({ kind: 'categorical', value: piece }));
 }
@@ -1048,7 +1077,16 @@ function openEditor(card) {
     name.textContent = `${axis.name} (${axis.kind})`;
     const input = document.createElement('input');
     input.value = axisValues(axis, entity.facets?.[axis.name]);
-    input.placeholder = 'через запятую; пусто — значение отсутствует';
+    if (axis.kind === 'date') {
+      input.placeholder = 'ГГГГ-ММ-ДД, через запятую';
+      input.type = 'text';
+    } else if (axis.kind === 'measurable') {
+      input.placeholder = 'число, через запятую';
+    } else if (axis.kind === 'text') {
+      input.placeholder = 'текст, через запятую';
+    } else {
+      input.placeholder = 'через запятую; пусто — значение отсутствует';
+    }
     input.dataset.axis = axis.name;
     row.append(name, input);
     form.append(row);

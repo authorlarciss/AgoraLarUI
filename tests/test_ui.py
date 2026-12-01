@@ -59,3 +59,10 @@ def test_resolve_describes_ui_for_product() -> None:
     assert info["path"] == str(path())
     assert info["version"] == __version__
     assert info["requires_api"] == REQUIRES_API == ">=1,<2"
+
+
+def test_app_understands_date_and_text_kinds() -> None:
+    app = (path() / "static" / "app.js").read_text(encoding="utf-8")
+    assert "kind === 'date'" in app, "дата вводится календарём и переводится в секунды"
+    assert "kind === 'text'" in app, "текст — отдельный тип значения"
+    assert "facetText" in app, "показ значений учитывает тип"

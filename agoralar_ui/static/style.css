@@ -31,11 +31,16 @@ button { font: inherit; padding: .3rem .7rem; border-radius: .4rem;
 button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
 .hint, .muted { opacity: .65; font-size: .85rem; }
 .list { margin-top: .5rem; max-height: 55vh; overflow: auto; }
-.item { display: grid; grid-template-columns: 1fr auto; gap: .5rem; padding: .35rem .5rem;
+/* Строка списка — flex, а не grid: галочка фиксированной ширины слева,
+   название занимает остаток и обрезается, вид и id прижаты вправо.
+   С grid из четырёх детей в две колонки галочка «уезжала» от длины текста. */
+.item { display: flex; align-items: center; gap: .5rem; padding: .35rem .5rem;
         border-radius: .35rem; cursor: pointer; }
+.item .label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+               white-space: nowrap; text-align: left; }
 .item:hover, .item.active { background: color-mix(in srgb, currentColor 10%, transparent); }
-.item .kind { opacity: .6; font-size: .8rem; }
-.item code { font-size: .75rem; opacity: .5; }
+.item .kind { flex: 0 0 auto; opacity: .6; font-size: .8rem; }
+.item code { flex: 0 0 auto; font-size: .75rem; opacity: .5; }
 .pager { display: flex; gap: .5rem; align-items: center; margin-top: .5rem; }
 #card pre { overflow: auto; max-height: 40vh; padding: .5rem; border-radius: .4rem;
             background: color-mix(in srgb, currentColor 6%, transparent); font-size: .8rem; }
@@ -94,7 +99,7 @@ footer { padding: 0 1rem 1.5rem; }
   font: inherit; padding: 0.25rem 0.35rem; border: 1px solid var(--line); border-radius: 4px;
   background: Canvas; color: CanvasText;
 }
-.pick { margin-right: 0.35rem; }
+.pick { flex: 0 0 auto; margin: 0; }
 .toolbar { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
 button.danger { border-color: #b00020; color: #b00020; }
 input.upload { font-size: 0.75rem; max-width: 12rem; }

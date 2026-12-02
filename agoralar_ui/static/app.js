@@ -232,6 +232,7 @@ function objectRow(row) {
   item.dataset.id = row.id;
 
   const label = document.createElement('span');
+  label.className = 'label';
   label.textContent = row.title || row.kind || '(без названия)';
   const kind = document.createElement('span');
   kind.className = 'kind';
